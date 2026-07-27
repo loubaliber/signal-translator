@@ -42,7 +42,6 @@ The database is persisted to `signal_templates.json` after every change, and inc
 
 ## Requirements
 
-- Python 3
 - [PyAudio](https://pypi.org/project/PyAudio/)
 - [NumPy](https://pypi.org/project/numpy/)
 - [librosa](https://pypi.org/project/librosa/)
