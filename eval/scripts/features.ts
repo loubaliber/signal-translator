@@ -2,7 +2,7 @@
 // the same shared code the app uses: resample to 16 kHz, trim silence, then
 // extract. Writes eval/out/<dataset>-<method>.{json,f32}.
 //
-// Usage: node scripts/features.ts --dataset esc50|chords
+// Usage: node scripts/features.ts --dataset esc50|speech|chords
 import { mkdirSync, readFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 import * as tf from '@tensorflow/tfjs';

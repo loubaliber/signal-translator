@@ -1,7 +1,7 @@
 // Samples 5-way 1/3/5-shot episodes for a dataset and writes them to
 // eval/out/. Needs only the metadata, not the audio.
 //
-// Usage: node scripts/episodes.ts --dataset esc50|chords [--episodes 600] [--seed 1]
+// Usage: node scripts/episodes.ts --dataset esc50|speech|chords [--episodes 600] [--seed 1]
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 import { getDataset } from '../src/datasets.ts';

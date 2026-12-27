@@ -3,6 +3,7 @@
 import { readFileSync } from 'node:fs';
 import type { Item } from './episodes.ts';
 import { esc50Items, parseEsc50Csv } from './esc50.ts';
+import { speechCommandsItems } from './speech-commands.ts';
 
 export interface Clip extends Item {
   /** Absolute path of the WAV file. */
@@ -38,6 +39,20 @@ export const DATASETS: Record<string, Dataset> = {
       const root = `${dataDir}ESC-50/`;
       const rows = parseEsc50Csv(readFileSync(`${root}meta/esc50.csv`, 'utf8'));
       return esc50Items(rows).map((item) => ({ ...item, path: `${root}audio/${item.id}` }));
+    },
+  },
+  speech: {
+    name: 'Speech Commands (10 words, test split)',
+    groupBy: 'speaker',
+    // Speakers say several words, so keep each speaker on one side of the
+    // whole episode, as with timbre in the chord set.
+    groupScope: 'episode',
+    clips() {
+      const root = `${dataDir}speech_commands/`;
+      return speechCommandsItems(readFileSync(`${root}testing_list.txt`, 'utf8')).map((item) => ({
+        ...item,
+        path: `${root}${item.id}`,
+      }));
     },
   },
   chords: {

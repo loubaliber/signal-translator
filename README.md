@@ -77,10 +77,11 @@ npm test -w eval         # evaluation unit tests
 ```bash
 npm run make:chords -w eval                       # 576 generated chord clips (seconds)
 npm run download:esc50 -w eval                    # about 600 MB, into eval/data/ (not committed)
+npm run download:speech -w eval                   # streams 2.4 GB, keeps the 10 words (about 1 GB)
 npm run episodes -w eval -- --dataset chords      # sample the rounds, into eval/out/
 npm run features -w eval -- --dataset chords      # MFCC, chroma and YAMNet for every clip
 npm run score -w eval -- --dataset chords         # results table, into eval/results/
-# Same three steps with --dataset esc50.
+# Same three steps with --dataset esc50 or --dataset speech.
 ```
 
 ## Repository layout

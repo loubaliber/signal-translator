@@ -5,6 +5,7 @@
   "scripts": {
     "test": "node --test \"test/**/*.test.ts\"",
     "download:esc50": "node scripts/download-esc50.ts",
+    "download:speech": "node scripts/download-speech-commands.ts",
     "typecheck": "tsc -p tsconfig.json",
     "make:chords": "node scripts/make-chords.ts",
     "episodes": "node scripts/episodes.ts",

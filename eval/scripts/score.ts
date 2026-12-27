@@ -1,7 +1,7 @@
 // Scores MFCC, chroma and YAMNet on a dataset's sampled episodes and writes
 // eval/results/<dataset>.md and <dataset>.json.
 //
-// Usage: node scripts/score.ts --dataset esc50|chords [--seed 1]
+// Usage: node scripts/score.ts --dataset esc50|speech|chords [--seed 1]
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 import { getDataset } from '../src/datasets.ts';
@@ -36,6 +36,11 @@ for (const shots of [1, 3, 5]) {
 const pct = (x: number) => (100 * x).toFixed(1);
 const notes: Record<string, string[]> = {
   esc50: ['YAMNet was trained on AudioSet, which covers most ESC-50 sound types,', 'so its scores here are not truly "new sounds."'],
+  speech: [
+    'Ten command words (yes, no, up, down, left, right, on, off, stop, go) from the',
+    'official test split, about 250 speakers. Support and query come from different',
+    'people, so a method must recognize the word, not the voice.',
+  ],
   chords: [
     '24 labels: 12 roots x major/minor, 6 timbres (sine, saw, square, organ, pluck,',
     'e-piano). Each episode teaches with some timbres and tests on the others, so a',
