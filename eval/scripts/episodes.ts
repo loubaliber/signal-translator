@@ -1,11 +1,11 @@
 // Samples 5-way 1/3/5-shot episodes for a dataset and writes them to
-// eval/out/. Needs only the metadata, not the audio.
+// eval/out/, plus open-set episodes that add 5 unknown labels. Needs only the metadata, not the audio.
 //
 // Usage: node scripts/episodes.ts --dataset esc50|speech|chords [--episodes 600] [--seed 1]
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 import { getDataset } from '../src/datasets.ts';
-import { eligibleLabels, sampleEpisodes } from '../src/episodes.ts';
+import { eligibleLabels, sampleEpisodes, sampleOpenEpisode } from '../src/episodes.ts';
 import { makeRng } from '../src/rng.ts';
 
 const { values } = parseArgs({
@@ -37,4 +37,12 @@ for (const shots of [1, 3, 5]) {
   const file = `${outDir}${key}-5way-${shots}shot-seed${seed}.json`;
   writeFileSync(file, JSON.stringify({ dataset: dataset.name, seed, spec, episodes }));
   console.log(`${shots}-shot: ${eligible.length}/${labels} labels eligible, ${count} episodes -> ${file}`);
+
+  // Open set: the same spec plus 5 labels with no support, on its own stream.
+  const unknownWays = 5;
+  const openRng = makeRng(seed * 1000 + 100 + shots);
+  const open = Array.from({ length: count }, () => sampleOpenEpisode(items, spec, unknownWays, openRng));
+  const openFile = `${outDir}${key}-open-5way-${shots}shot-seed${seed}.json`;
+  writeFileSync(openFile, JSON.stringify({ dataset: dataset.name, seed, spec, unknownWays, episodes: open }));
+  console.log(`${shots}-shot open set: +${unknownWays} unknown labels, ${count} episodes -> ${openFile}`);
 }

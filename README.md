@@ -44,7 +44,20 @@ How to read it:
   Real instruments, with inharmonic overtones and reverb, will be harder.
   Full tables with confidence intervals are in `eval/results/`.
 
-<!-- TODO: open-set result: how often it correctly says "none of these." -->
+### Can it say "none of these"?
+
+A useful matcher should notice when a sound is none of the ones it was taught.
+Each round below adds 5 more sounds that have no examples. For every test
+clip we take its similarity to the closest example, and measure how well that
+one number tells taught sounds from untaught ones (AUROC: 0.50 is a coin flip,
+1.00 is perfect).
+
+| Task | Examples per sound | MFCC | Chroma | YAMNet |
+|---|---|---|---|---|
+| Chords | 1 / 3 / 5 | 0.52 / 0.53 / 0.52 | **0.97 / 0.99 / 0.99** | 0.50 / 0.51 / 0.50 |
+| Everyday sounds (ESC-50) | 1 / 3 / 5 | TBD | TBD | TBD |
+| Spoken words (Speech Commands) | 1 / 3 / 5 | TBD | TBD | TBD |
+
 
 ## How it works
 
@@ -109,8 +122,8 @@ npm run score -w eval -- --dataset chords         # results table, into eval/res
 - [x] Episode sampler with no shared recordings or speakers between examples and tests.
 - [ ] ESC-50 results: MFCC vs YAMNet.
 - [x] Generated chord set and chroma features.
-- [ ] Speech Commands subset.
-- [ ] "None of these" (open-set) measurement.
+- [ ] Speech Commands results (loader and download script done).
+- [x] "None of these" (open-set) measurement.
 - [ ] Web app: teach, recognize, confidence, preloaded sounds, JSON export.
 - [ ] Live demo on Vercel and demo GIF.
 

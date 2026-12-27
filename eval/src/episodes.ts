@@ -35,6 +35,15 @@ export interface Episode {
   query: Item[];
 }
 
+/**
+ * An episode plus `unknown` queries: clips from labels that have no support
+ * clips, which a good matcher should answer with "none of these".
+ */
+export interface OpenEpisode extends Episode {
+  unknownLabels: string[];
+  unknown: Item[];
+}
+
 /** Groups items by label, then by group within each label. */
 function index(items: readonly Item[]): Map<string, Map<string, Item[]>> {
   const byLabel = new Map<string, Map<string, Item[]>>();
@@ -134,4 +143,22 @@ export function sampleEpisode(items: readonly Item[], spec: EpisodeSpec, rng: Rn
 
 export function sampleEpisodes(items: readonly Item[], spec: EpisodeSpec, count: number, rng: Rng): Episode[] {
   return Array.from({ length: count }, () => sampleEpisode(items, spec, rng));
+}
+
+/**
+ * Samples an open-set episode: `spec.ways` known labels with support and
+ * query clips, plus `unknownWays` other labels that contribute only query
+ * clips. It samples one episode over all labels, so the same group rules
+ * hold for unknown queries, then drops the support of the unknown labels.
+ */
+export function sampleOpenEpisode(items: readonly Item[], spec: EpisodeSpec, unknownWays: number, rng: Rng): OpenEpisode {
+  const all = sampleEpisode(items, { ...spec, ways: spec.ways + unknownWays }, rng);
+  const known = new Set(shuffled(all.labels, rng).slice(0, spec.ways));
+  return {
+    labels: all.labels.filter((l) => known.has(l)),
+    support: all.support.filter((i) => known.has(i.label)),
+    query: all.query.filter((i) => known.has(i.label)),
+    unknownLabels: all.labels.filter((l) => !known.has(l)),
+    unknown: all.query.filter((i) => !known.has(i.label)),
+  };
 }

@@ -1,5 +1,5 @@
 // Episode scoring and confidence intervals.
-import type { Episode } from './episodes.ts';
+import type { Episode, OpenEpisode } from './episodes.ts';
 
 export type Vector = Float32Array | number[];
 
@@ -30,6 +30,35 @@ export function episodeAccuracy(episode: Episode, features: (id: string) => Vect
     if (bestLabel === q.label) correct++;
   }
   return correct / episode.query.length;
+}
+
+/** Similarity of `v` to its nearest support clip (cosine, k = 1). */
+function nearest(v: Vector, support: readonly Vector[]): number {
+  let best = -Infinity;
+  for (const s of support) best = Math.max(best, cosine(v, s));
+  return best;
+}
+
+/**
+ * Area under the ROC curve: the chance that a random positive scores above a
+ * random negative, counting ties as half. 0.5 is chance, 1 is perfect.
+ */
+export function auroc(positives: readonly number[], negatives: readonly number[]): number {
+  let wins = 0;
+  for (const p of positives) for (const n of negatives) wins += p > n ? 1 : p === n ? 0.5 : 0;
+  return wins / (positives.length * negatives.length);
+}
+
+/**
+ * Open-set score for one episode: how well the nearest-support similarity
+ * separates known queries (their label has support clips) from unknown ones.
+ * This is threshold-free: it says whether any "none of these" cutoff can work,
+ * not which cutoff to use.
+ */
+export function episodeOpenSetAuroc(episode: OpenEpisode, features: (id: string) => Vector): number {
+  const support = episode.support.map((s) => features(s.id));
+  const score = (items: Episode['query']) => items.map((q) => nearest(features(q.id), support));
+  return auroc(score(episode.query), score(episode.unknown));
 }
 
 /** Mean with a normal-approximation 95% confidence interval over episodes. */

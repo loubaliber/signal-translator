@@ -5,9 +5,9 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 import { getDataset } from '../src/datasets.ts';
-import type { Episode, EpisodeSpec } from '../src/episodes.ts';
+import type { Episode, EpisodeSpec, OpenEpisode } from '../src/episodes.ts';
 import { type FeatureSet, loadFeatures, rowLookup, standardize } from '../src/features.ts';
-import { episodeAccuracy, meanCI95 } from '../src/stats.ts';
+import { episodeAccuracy, episodeOpenSetAuroc, meanCI95 } from '../src/stats.ts';
 
 const { values } = parseArgs({ options: { dataset: { type: 'string' }, seed: { type: 'string', default: '1' } } });
 const key = values.dataset ?? 'esc50';
@@ -22,18 +22,39 @@ const methods: { name: string; set: FeatureSet }[] = [
   { name: 'YAMNet (1024-d)', set: loadFeatures(`${outDir}${key}-yamnet`) },
 ];
 
-const results: { method: string; shots: number; episodes: number; mean: number; ci95: number }[] = [];
+interface Result {
+  metric: 'accuracy' | 'open-set AUROC';
+  method: string;
+  shots: number;
+  episodes: number;
+  mean: number;
+  ci95: number;
+}
+const results: Result[] = [];
 for (const shots of [1, 3, 5]) {
   const file = `${outDir}${key}-5way-${shots}shot-seed${values.seed}.json`;
   const { spec, episodes } = JSON.parse(readFileSync(file, 'utf8')) as { spec: EpisodeSpec; episodes: Episode[] };
   for (const { name, set } of methods) {
     const features = rowLookup(set);
     const { mean, half } = meanCI95(episodes.map((ep) => episodeAccuracy(ep, features)));
-    results.push({ method: name, shots: spec.shots, episodes: episodes.length, mean, ci95: half });
+    results.push({ metric: 'accuracy', method: name, shots: spec.shots, episodes: episodes.length, mean, ci95: half });
+  }
+  const openFile = `${outDir}${key}-open-5way-${shots}shot-seed${values.seed}.json`;
+  const open = JSON.parse(readFileSync(openFile, 'utf8')) as { spec: EpisodeSpec; episodes: OpenEpisode[] };
+  for (const { name, set } of methods) {
+    const features = rowLookup(set);
+    const { mean, half } = meanCI95(open.episodes.map((ep) => episodeOpenSetAuroc(ep, features)));
+    results.push({ metric: 'open-set AUROC', method: name, shots: open.spec.shots, episodes: open.episodes.length, mean, ci95: half });
   }
 }
 
 const pct = (x: number) => (100 * x).toFixed(1);
+function table(metric: Result['metric'], cell: (r: Result) => string): string[] {
+  return methods.map(({ name }) => {
+    const cells = [1, 3, 5].map((s) => cell(results.find((x) => x.metric === metric && x.method === name && x.shots === s)!));
+    return `| ${name} | ${cells.join(' | ')} |`;
+  });
+}
 const notes: Record<string, string[]> = {
   esc50: ['YAMNet was trained on AudioSet, which covers most ESC-50 sound types,', 'so its scores here are not truly "new sounds."'],
   speech: [
@@ -57,13 +78,18 @@ const lines = [
   '',
   '| Method | 1-shot | 3-shot | 5-shot |',
   '|---|---|---|---|',
-  ...methods.map(({ name }) => {
-    const cells = [1, 3, 5].map((s) => {
-      const r = results.find((x) => x.method === name && x.shots === s)!;
-      return `${pct(r.mean)}% ± ${pct(r.ci95)}`;
-    });
-    return `| ${name} | ${cells.join(' | ')} |`;
-  }),
+  ...table('accuracy', (r) => `${pct(r.mean)}% ± ${pct(r.ci95)}`),
+  '',
+  '## Open set: can it say "none of these"?',
+  '',
+  'Each episode adds 5 labels with no support clips and 5 queries each. For every',
+  'query we take the similarity to its nearest support clip, and measure how well',
+  'that separates known queries from unknown ones (AUROC; 0.50 is chance, 1.00',
+  'is perfect). Mean with 95% confidence interval.',
+  '',
+  '| Method | 1-shot | 3-shot | 5-shot |',
+  '|---|---|---|---|',
+  ...table('open-set AUROC', (r) => `${r.mean.toFixed(2)} ± ${r.ci95.toFixed(2)}`),
   '',
   ...(notes[key] ?? []),
   '',
