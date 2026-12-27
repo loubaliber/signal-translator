@@ -1,0 +1,15 @@
+{
+  "name": "rocky-translator-eval",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test \"test/**/*.test.ts\"",
+    "download:esc50": "node scripts/download-esc50.ts",
+    "episodes:esc50": "node scripts/esc50-episodes.ts",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2"
+  }
+}

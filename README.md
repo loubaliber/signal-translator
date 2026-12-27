@@ -1,103 +1,119 @@
 # Rocky Translator
 
-A desktop app that listens to short spoken/vocal signals through your microphone, fingerprints them using audio features (FFT + MFCC), and matches them against a library of previously learned signals — letting you teach it custom "words" and have it recognize them again later.
+Teach your browser a new sound from a few examples, and it recognizes that
+sound live. Claps, whistles, a doorbell, a spoken word or a chord all work.
+Everything runs on your device, and no audio is uploaded.
 
-## What's in this repo
+The name is a fan nod to Rocky, the alien in Andy Weir's *Project Hail Mary*
+who speaks in musical chords. This project is not affiliated with the book,
+its author or the film, and uses no material from them.
 
-| File | Purpose |
-|---|---|
-| `translator.py` | The main application. Passive listening, live spectrum plot, recording, feature extraction, similarity matching, and a labeling UI for teaching new signals. |
-| `record.py` | A minimal standalone voice recorder (Tkinter + PyAudio). Records to `recording1.wav`, `recording2.wav`, etc. Useful as a simple audio-capture utility independent of the translator/classifier. |
-| `signal_templates.json` | The signal database. Stores one 13-dimensional MFCC feature vector per learned label. Ships with three example signals: `Hello`, `Hi`, and `Thank you`. |
+<!-- TODO: 20-second GIF: teach "clap" and "whistle", then recognize them. -->
+
+**Live demo:** coming soon (Vercel). The demo works on a bundled sample clip,
+so you don't need to allow the microphone to try it.
+
+## Results
+
+<!-- TODO: fill in from eval/ once the runs exist. -->
+
+> Given 3 examples each of 5 new sounds, it picks the right one **X%** of the
+> time, against 20% by chance.
+
+The question this project answers: on short sounds, how well do hand-built
+audio features compare with a pretrained sound model, and where does each win?
+
+| Task (5 sounds per round) | Examples per sound | Hand-built features (MFCC) | Pitch features (chroma) | Pretrained model (YAMNet) |
+|---|---|---|---|---|
+| Chords and tones (generated) | 1 / 3 / 5 | TBD | TBD | TBD |
+| Everyday sounds (ESC-50) | 1 / 3 / 5 | TBD | | TBD |
+| Spoken words (Speech Commands, 10 words) | 1 / 3 / 5 | TBD | | TBD |
+
+How to read it:
+
+- Each number is the mean accuracy over 600 random rounds, with a 95%
+  confidence interval. A round picks 5 sounds, gives the model 1, 3 or 5
+  examples of each, and asks it to label 5 new clips of each.
+- Examples and test clips never come from the same recording (ESC-50) or the
+  same speaker (Speech Commands). Otherwise the scores would be too high.
+- YAMNet was trained on AudioSet, which already covers most ESC-50 sound
+  types, so its ESC-50 scores are not truly "new sounds."
+- Scores on clean dataset clips are higher than you'll get from a laptop
+  microphone in a noisy room.
+
+<!-- TODO: open-set result: how often it correctly says "none of these." -->
 
 ## How it works
 
-### 1. Capture
-Audio is streamed from the microphone in fixed-size chunks (2048 samples at 44.1kHz) via PyAudio.
+1. **Capture.** The browser records from the microphone with echo
+   cancellation, noise suppression and auto gain turned off. Those filters are
+   tuned for speech and remove other sounds.
+2. **Features.** Each clip becomes a list of numbers (a "fingerprint"):
+   - MFCC: a hand-built summary of the sound's tone color.
+   - Chroma: how much of each of the 12 musical notes is present.
+   - YAMNet: a 1024-number embedding from Google's pretrained sound model,
+     running in TensorFlow.js.
+3. **Matching.** A new sound gets the label of the closest taught example. If
+   nothing is close enough, the app says it doesn't know.
 
-### 2. Frequency analysis (`FFTProcessor`)
-Each chunk is windowed (Hann window) and passed through a real FFT to produce a magnitude spectrum. Magnitudes below a noise threshold are zeroed out so background hiss isn't treated as signal. This spectrum drives the live plot and the "Dominant Frequency" readout.
+The app and the evaluation share the same feature code (`web/src/`), so the
+numbers above come from exactly what runs in your browser.
 
-### 3. Feature extraction (`FeatureExtractor`)
-For each non-silent chunk, 13 MFCC (Mel-Frequency Cepstral Coefficient) values are computed with `librosa`. MFCCs capture the timbral/spectral shape of a sound in a way that's more robust for matching than raw frequency content — this is the "fingerprint" of the signal.
+## Run it locally
 
-### 4. Matching (`SimilarityStrategy`)
-Two interchangeable strategies compare a feature vector against the stored templates:
-- **EuclideanSimilarity** (default) — normalizes both vectors, then converts distance into a 0–1 similarity score.
-- **CosineSimilarity** — cosine of the angle between the two vectors.
+Needs Node.js 24 or later.
 
-A match is only reported if the best score clears a configurable threshold (default `0.85`).
+```bash
+npm install
+npm run dev -w web       # app at http://localhost:5173
+npm test -w eval         # evaluation unit tests
+```
 
-### 5. Modes of operation (`VoiceRecorder`)
-- **Passive listening** — continuously analyzes incoming audio and reports the closest match (or "silence" / "N/A") in real time, without saving anything.
-- **Active recording** — triggered by the Record button. Captures audio to a `.wav` file, averages the MFCC vectors collected during the session into one aggregate vector, and classifies it once recording stops.
+### Reproduce the evaluation
 
-### 6. Labeling and learning (`SignalDatabase`, `SignalClassifier`, `GUI`)
-After a recording is classified, a popup lets you type a label and choose whether to save it:
-- **Label matches an existing entry** → the template is blended with the new sample (`update_template`, default learning rate `0.1`) so it adapts gradually instead of being overwritten outright.
-- **Label is new + "Save as new signal" is checked** → a brand-new template is created.
-- **Label is new but the checkbox is unchecked** → treated as a lookup only; nothing is saved.
+```bash
+npm run download:esc50 -w eval   # about 600 MB, into eval/data/ (not committed)
+npm run episodes:esc50 -w eval   # sample the rounds, into eval/out/
+# TODO: feature extraction and scoring scripts
+```
 
-The database is persisted to `signal_templates.json` after every change, and includes a `feature_dim` tag so incompatible legacy templates (built with a different MFCC dimension) are safely dropped on load instead of crashing the app.
+## Repository layout
 
-## Requirements
+| Path | What it is |
+|---|---|
+| `web/` | The browser app (Vite + TypeScript). Vercel serves this folder. |
+| `web/src/yamnet.ts` | YAMNet loading and embedding, shared with `eval/`. |
+| `web/public/models/yamnet/` | Self-hosted YAMNet weights (Apache 2.0). |
+| `eval/` | Few-shot evaluation in Node: episode sampling, scoring, confidence intervals. |
+| `translator.py`, `record.py` | The original Python desktop app. Being replaced by `web/`. |
 
-- Python 3
-- [PyAudio](https://pypi.org/project/PyAudio/)
-- [NumPy](https://pypi.org/project/numpy/)
-- [librosa](https://pypi.org/project/librosa/)
-- [Matplotlib](https://pypi.org/project/matplotlib/)
-- Tkinter (usually bundled with Python; on Linux you may need `python3-tk`)
-- A working microphone
+## Data and licenses
 
-Install the Python dependencies:
+| Data | License | In this repo? |
+|---|---|---|
+| YAMNet weights | Apache 2.0 | Yes, `web/public/models/yamnet/` |
+| ESC-50 | CC BY-NC 3.0 (non-commercial) | No, downloaded by script |
+| Speech Commands | CC BY 4.0 | No, downloaded by script |
+| Generated chords and tones | Made by this repo's scripts | Yes |
+
+## Status
+
+- [x] YAMNet runs in the browser and matches Node exactly (cosine 1.00000).
+- [x] Episode sampler with no shared recordings or speakers between examples and tests.
+- [ ] ESC-50 results: MFCC vs YAMNet.
+- [ ] Generated chord set, chroma features, Speech Commands subset.
+- [ ] "None of these" (open-set) measurement.
+- [ ] Web app: teach, recognize, confidence, preloaded sounds, JSON export.
+- [ ] Live demo on Vercel and demo GIF.
+
+## Legacy desktop app
+
+The first version is a Python and Tkinter app (`translator.py`): one averaged
+MFCC vector per label, matched by distance. It still runs:
 
 ```bash
 pip install pyaudio numpy librosa matplotlib
-```
-
-> **Note:** PyAudio depends on PortAudio. If `pip install pyaudio` fails, install the system library first (e.g. `sudo apt install portaudio19-dev` on Debian/Ubuntu, or `brew install portaudio` on macOS).
-
-## Usage
-
-### Run the translator
-```bash
 python translator.py
 ```
-The app opens listening automatically. The live spectrum plot, dominant frequency, detected signal, confidence score, and count of learned signals are all shown in the window.
 
-- Click **Record** to start capturing a signal; click it again (now red) to stop.
-- Once stopped, a popup shows the best match and lets you confirm/correct the label.
-- Check **"Save as new signal if not found"** to teach the app a brand-new signal; leave it unchecked to just look up a match without saving.
-
-### Run the standalone recorder
-```bash
-python record.py
-```
-A simple Record/Stop button that saves each session as `recordingN.wav` in the current directory. No classification — just capture.
-
-## Signal database format
-
-`signal_templates.json`:
-
-```json
-{
-    "feature_dim": 13,
-    "templates": {
-        "Hello": [ /* 13 MFCC coefficients */ ],
-        "Hi": [ /* 13 MFCC coefficients */ ],
-        "Thank you": [ /* 13 MFCC coefficients */ ]
-    }
-}
-```
-
-- `feature_dim` — the MFCC vector length the database was built with. Used to detect and discard incompatible legacy entries.
-- `templates` — a map of label → 13-value MFCC feature vector, one per learned signal.
-
-You can seed your own vocabulary by deleting the entries and teaching new ones through the app, or by editing this file directly if you already have precomputed feature vectors.
-
-## Notes & limitations
-
-- Matching relies on a single averaged MFCC vector per recording, so it works best for short, consistent, single-word or single-phrase signals rather than long sentences.
-- The similarity threshold and learning rate are set in code (`SignalClassifier.threshold`, `update_template`'s `learning_rate`) and aren't currently exposed in the UI.
-- `record.py` and `translator.py` are independent entry points; `record.py` does not use the feature extraction/classification pipeline at all.
+It will be removed once the web app replaces it; git history keeps it.

@@ -5,7 +5,7 @@ device. Right now it is the YAMNet spike: load YAMNet in TensorFlow.js from
 self-hosted weights and embed one clip.
 
 ```bash
-npm install
+npm install          # run once at the repo root (npm workspaces)
 npm run dev          # http://localhost:5173, click "Embed sample chord"
 npm run build        # type-check and build to dist/
 npm run fixture      # regenerate public/samples/a-minor-chord.wav

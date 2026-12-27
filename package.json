@@ -1,0 +1,6 @@
+{
+  "name": "rocky-translator",
+  "private": true,
+  "type": "module",
+  "workspaces": ["web", "eval"]
+}

@@ -6,3 +6,5 @@ node_modules/
 dist/
 # Generated, license-free test clips are committed.
 !web/public/samples/*.wav
+eval/data/
+eval/out/
