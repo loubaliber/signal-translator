@@ -42,7 +42,8 @@ The database is persisted to `signal_templates.json` after every change, and inc
 
 ## Requirements
 
-- Python 3
+- Python 3.14 (pinned in `.python-version`)
+- [uv](https://docs.astral.sh/uv/)
 - [PyAudio](https://pypi.org/project/PyAudio/)
 - [NumPy](https://pypi.org/project/numpy/)
 - [librosa](https://pypi.org/project/librosa/)
@@ -50,19 +51,19 @@ The database is persisted to `signal_templates.json` after every change, and inc
 - Tkinter (usually bundled with Python; on Linux you may need `python3-tk`)
 - A working microphone
 
-Install the Python dependencies:
+Install the Python dependencies (uv creates `.venv` from `pyproject.toml` and `uv.lock`):
 
 ```bash
-pip install pyaudio numpy librosa matplotlib
+uv sync
 ```
 
-> **Note:** PyAudio depends on PortAudio. If `pip install pyaudio` fails, install the system library first (e.g. `sudo apt install portaudio19-dev` on Debian/Ubuntu, or `brew install portaudio` on macOS).
+> **Note:** PyAudio depends on PortAudio. If `uv sync` fails to build PyAudio, install the system library first (e.g. `sudo apt install portaudio19-dev` on Debian/Ubuntu, or `brew install portaudio` on macOS).
 
 ## Usage
 
 ### Run the translator
 ```bash
-python translator.py
+uv run translator.py
 ```
 The app opens listening automatically. The live spectrum plot, dominant frequency, detected signal, confidence score, and count of learned signals are all shown in the window.
 
@@ -72,7 +73,7 @@ The app opens listening automatically. The live spectrum plot, dominant frequenc
 
 ### Run the standalone recorder
 ```bash
-python record.py
+uv run record.py
 ```
 A simple Record/Stop button that saves each session as `recordingN.wav` in the current directory. No classification — just capture.
 
