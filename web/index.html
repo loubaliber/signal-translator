@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Rocky Translator: YAMNet spike</title>
+    <style>
+      body { font: 16px/1.5 system-ui, sans-serif; max-width: 720px; margin: 40px auto; padding: 0 20px; color: #1d232b; }
+      button { font: inherit; padding: 6px 14px; margin-right: 8px; }
+      pre { background: #f5f7fa; border: 1px solid #e5e8ec; border-radius: 6px; padding: 12px; overflow-x: auto; }
+      .muted { color: #5b6573; }
+    </style>
+  </head>
+  <body>
+    <h1>YAMNet in the browser</h1>
+    <p class="muted">
+      Spike: load YAMNet with TensorFlow.js from self-hosted weights and embed one clip.
+      Everything runs on this device; no audio is uploaded.
+    </p>
+    <p>
+      <button id="run-sample">Embed sample chord</button>
+      <input id="file" type="file" accept="audio/*" />
+    </p>
+    <p id="status" class="muted">Model not loaded yet.</p>
+    <pre id="output"></pre>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
