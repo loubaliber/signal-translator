@@ -56,3 +56,13 @@ test('MFCC features: 26 finite numbers that tell two tones apart', () => {
   assert.ok(a.every(Number.isFinite));
   assert.notDeepEqual(a, b);
 });
+
+test('chroma and MFCC stay correct in either call order (Meyda filter-bank cache)', async () => {
+  const { chromaFeatures } = await import('../../web/src/chroma.ts');
+  const tone = sine(220, 16000, 1); // A3
+  const mfccBefore = mfccFeatures(tone, 16000);
+  const chroma = chromaFeatures(tone, 16000);
+  assert.equal(chroma.indexOf(Math.max(...chroma)), 9, 'A should be the strongest pitch class');
+  const mfccAfter = mfccFeatures(tone, 16000);
+  for (let i = 0; i < mfccBefore.length; i++) assert.ok(Math.abs(mfccBefore[i] - mfccAfter[i]) < 1e-4);
+});

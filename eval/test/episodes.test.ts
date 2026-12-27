@@ -90,3 +90,21 @@ test('ESC-50 CSV parsing and grouping', () => {
   assert.equal(items[1].label, 'chirping_birds');
   assert.throws(() => parseEsc50Csv('wrong,header\n'), /Unexpected ESC-50 header/);
 });
+
+test("groupScope 'episode' keeps support and query groups disjoint across labels", () => {
+  // Groups shared across labels, like timbres in the chord set.
+  const items: Item[] = [];
+  for (let l = 0; l < 6; l++)
+    for (let g = 0; g < 6; g++)
+      for (let c = 0; c < 4; c++) items.push({ id: `L${l}-T${g}-${c}`, label: `L${l}`, group: `T${g}` });
+  for (const shots of [1, 3, 5]) {
+    for (const ep of sampleEpisodes(items, { ways: 5, shots, queries: 5, groupScope: 'episode' }, 200, makeRng(shots))) {
+      const supportGroups = new Set(ep.support.map((i) => i.group));
+      assert.ok(ep.query.every((q) => !supportGroups.has(q.group)));
+      for (const label of ep.labels) {
+        assert.equal(ep.support.filter((i) => i.label === label).length, shots);
+        assert.equal(ep.query.filter((i) => i.label === label).length, 5);
+      }
+    }
+  }
+});

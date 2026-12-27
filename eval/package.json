@@ -5,10 +5,11 @@
   "scripts": {
     "test": "node --test \"test/**/*.test.ts\"",
     "download:esc50": "node scripts/download-esc50.ts",
-    "episodes:esc50": "node scripts/esc50-episodes.ts",
     "typecheck": "tsc -p tsconfig.json",
-    "features:esc50": "node scripts/features-esc50.ts",
-    "score:esc50": "node scripts/score-esc50.ts"
+    "make:chords": "node scripts/make-chords.ts",
+    "episodes": "node scripts/episodes.ts",
+    "features": "node scripts/features.ts",
+    "score": "node scripts/score.ts"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",

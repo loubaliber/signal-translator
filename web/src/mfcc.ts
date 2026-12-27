@@ -2,17 +2,15 @@
 // the mean and standard deviation of 13 MFCCs over 32 ms frames (26 numbers).
 // The original desktop app used only the mean of 13; the spread adds how the
 // sound changes over time, at almost no cost.
-import Meyda from 'meyda';
+import { configureMeyda } from './meyda-config.ts';
 
 export const MFCC_COEFFS = 13;
 const FRAME = 512; // 32 ms at 16 kHz
 const HOP = 256;
 
 export function mfccFeatures(samples: Float32Array, sampleRate: number): Float32Array {
-  Meyda.bufferSize = FRAME;
-  Meyda.sampleRate = sampleRate;
+  const Meyda = configureMeyda(FRAME, sampleRate);
   Meyda.numberOfMFCCCoefficients = MFCC_COEFFS;
-  Meyda.windowingFunction = 'hanning';
 
   const frames: number[][] = [];
   const buffer = new Float32Array(FRAME);

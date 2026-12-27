@@ -25,9 +25,9 @@ audio features compare with a pretrained sound model, and where does each win?
 
 | Task (5 sounds per round) | Examples per sound | Hand-built features (MFCC) | Pitch features (chroma) | Pretrained model (YAMNet) |
 |---|---|---|---|---|
-| Chords and tones (generated) | 1 / 3 / 5 | TBD | TBD | TBD |
-| Everyday sounds (ESC-50) | 1 / 3 / 5 | TBD | | TBD |
-| Spoken words (Speech Commands, 10 words) | 1 / 3 / 5 | TBD | | TBD |
+| Chords (generated, new instrument at test time) | 1 / 3 / 5 | 23.3 / 27.3 / 28.4% | **97.5 / 99.4 / 99.8%** | 21.7 / 23.5 / 22.2% |
+| Everyday sounds (ESC-50) | 1 / 3 / 5 | TBD | TBD | TBD |
+| Spoken words (Speech Commands, 10 words) | 1 / 3 / 5 | TBD | TBD | TBD |
 
 How to read it:
 
@@ -40,6 +40,9 @@ How to read it:
   types, so its ESC-50 scores are not truly "new sounds."
 - Scores on clean dataset clips are higher than you'll get from a laptop
   microphone in a noisy room.
+- The chord clips are synthesized from pure harmonics, which suits chroma.
+  Real instruments, with inharmonic overtones and reverb, will be harder.
+  Full tables with confidence intervals are in `eval/results/`.
 
 <!-- TODO: open-set result: how often it correctly says "none of these." -->
 
@@ -72,10 +75,12 @@ npm test -w eval         # evaluation unit tests
 ### Reproduce the evaluation
 
 ```bash
-npm run download:esc50 -w eval   # about 600 MB, into eval/data/ (not committed)
-npm run episodes:esc50 -w eval   # sample the rounds, into eval/out/
-npm run features:esc50 -w eval   # MFCC + YAMNet for all 2,000 clips (a few minutes)
-npm run score:esc50 -w eval      # results table, into eval/results/
+npm run make:chords -w eval                       # 576 generated chord clips (seconds)
+npm run download:esc50 -w eval                    # about 600 MB, into eval/data/ (not committed)
+npm run episodes -w eval -- --dataset chords      # sample the rounds, into eval/out/
+npm run features -w eval -- --dataset chords      # MFCC, chroma and YAMNet for every clip
+npm run score -w eval -- --dataset chords         # results table, into eval/results/
+# Same three steps with --dataset esc50.
 ```
 
 ## Repository layout
@@ -102,7 +107,8 @@ npm run score:esc50 -w eval      # results table, into eval/results/
 - [x] YAMNet runs in the browser and matches Node exactly (cosine 1.00000).
 - [x] Episode sampler with no shared recordings or speakers between examples and tests.
 - [ ] ESC-50 results: MFCC vs YAMNet.
-- [ ] Generated chord set, chroma features, Speech Commands subset.
+- [x] Generated chord set and chroma features.
+- [ ] Speech Commands subset.
 - [ ] "None of these" (open-set) measurement.
 - [ ] Web app: teach, recognize, confidence, preloaded sounds, JSON export.
 - [ ] Live demo on Vercel and demo GIF.

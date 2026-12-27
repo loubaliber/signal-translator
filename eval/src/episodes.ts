@@ -19,6 +19,14 @@ export interface EpisodeSpec {
   ways: number;
   shots: number;
   queries: number;
+  /**
+   * 'label' (default): a label's support and query never share a group.
+   * 'episode': no group appears on both sides anywhere in the episode. Use it
+   * when groups cut across labels (e.g. timbre in the chord set); otherwise a
+   * query can sit next to another label's support clip from the same group,
+   * and a method that matches the group scores below chance.
+   */
+  groupScope?: 'label' | 'episode';
 }
 
 export interface Episode {
@@ -74,8 +82,41 @@ export function eligibleLabels(items: readonly Item[], spec: EpisodeSpec): strin
   return out.sort();
 }
 
+/** Episode-wide split: support groups and query groups are disjoint sets. */
+function sampleEpisodeScoped(byLabel: Map<string, Map<string, Item[]>>, labels: string[], spec: EpisodeSpec, rng: Rng): Episode | undefined {
+  const allGroups = shuffled([...new Set(labels.flatMap((l) => [...byLabel.get(l)!.keys()]))], rng);
+  const count = (l: string, groups: Set<string>) =>
+    [...byLabel.get(l)!].filter(([g]) => groups.has(g)).reduce((n, [, list]) => n + list.length, 0);
+  const supportGroups = new Set<string>();
+  for (const g of allGroups) {
+    if (labels.every((l) => count(l, supportGroups) >= spec.shots)) break;
+    supportGroups.add(g);
+  }
+  const queryGroups = new Set(allGroups.filter((g) => !supportGroups.has(g)));
+  if (!labels.every((l) => count(l, supportGroups) >= spec.shots && count(l, queryGroups) >= spec.queries)) return undefined;
+
+  const support: Item[] = [];
+  const query: Item[] = [];
+  for (const l of labels) {
+    const entries = [...byLabel.get(l)!];
+    const pool = (groups: Set<string>) => shuffled(entries.filter(([g]) => groups.has(g)).flatMap(([, list]) => list), rng);
+    support.push(...pool(supportGroups).slice(0, spec.shots));
+    query.push(...pool(queryGroups).slice(0, spec.queries));
+  }
+  return { labels: labels.slice().sort(), support, query };
+}
+
 export function sampleEpisode(items: readonly Item[], spec: EpisodeSpec, rng: Rng): Episode {
   const byLabel = index(items);
+  if (spec.groupScope === 'episode') {
+    for (let attempt = 0; attempt < 50; attempt++) {
+      const labels = shuffled(eligibleLabels(items, spec), rng).slice(0, spec.ways);
+      if (labels.length < spec.ways) break;
+      const episode = sampleEpisodeScoped(byLabel, labels, spec, rng);
+      if (episode) return episode;
+    }
+    throw new Error('Could not find an episode with disjoint support and query groups');
+  }
   const labels = shuffled(eligibleLabels(items, spec), rng).slice(0, spec.ways);
   if (labels.length < spec.ways) {
     throw new Error(`Only ${labels.length} labels can fill ${spec.shots} shots + ${spec.queries} queries; need ${spec.ways}`);
