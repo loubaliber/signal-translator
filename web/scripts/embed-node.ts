@@ -6,41 +6,10 @@ import { readFileSync } from 'node:fs';
 import * as tf from '@tensorflow/tfjs';
 import { readWav } from '../src/wav.ts';
 import { YAMNET_SAMPLE_RATE, embed, l2Norm, loadYamnet } from '../src/yamnet.ts';
+import { MODEL_DIR, fileHandler } from './node-model.ts';
 
-const modelDir = new URL('../public/models/yamnet/', import.meta.url);
+const modelDir = MODEL_DIR;
 const wavPath = process.argv[2] ?? new URL('../public/samples/a-minor-chord.wav', import.meta.url).pathname;
-
-/** Loads a TF.js graph model from local files; plain @tensorflow/tfjs has no file:// loader. */
-function fileHandler(dir: URL): tf.io.IOHandler {
-  return {
-    async load() {
-      const json = JSON.parse(readFileSync(new URL('model.json', dir), 'utf8'));
-      const specs: tf.io.WeightsManifestEntry[] = [];
-      const parts: Uint8Array[] = [];
-      for (const group of json.weightsManifest) {
-        specs.push(...group.weights);
-        for (const p of group.paths) parts.push(readFileSync(new URL(p, dir)));
-      }
-      const total = parts.reduce((n, p) => n + p.byteLength, 0);
-      const weightData = new Uint8Array(total);
-      let offset = 0;
-      for (const p of parts) {
-        weightData.set(p, offset);
-        offset += p.byteLength;
-      }
-      return {
-        modelTopology: json.modelTopology,
-        format: json.format,
-        generatedBy: json.generatedBy,
-        convertedBy: json.convertedBy,
-        signature: json.signature,
-        userDefinedMetadata: json.userDefinedMetadata,
-        weightSpecs: specs,
-        weightData: weightData.buffer,
-      };
-    },
-  };
-}
 
 await tf.setBackend('cpu');
 const audio = readWav(readFileSync(wavPath));

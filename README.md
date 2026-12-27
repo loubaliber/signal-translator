@@ -74,7 +74,8 @@ npm test -w eval         # evaluation unit tests
 ```bash
 npm run download:esc50 -w eval   # about 600 MB, into eval/data/ (not committed)
 npm run episodes:esc50 -w eval   # sample the rounds, into eval/out/
-# TODO: feature extraction and scoring scripts
+npm run features:esc50 -w eval   # MFCC + YAMNet for all 2,000 clips (a few minutes)
+npm run score:esc50 -w eval      # results table, into eval/results/
 ```
 
 ## Repository layout

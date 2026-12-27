@@ -6,10 +6,15 @@
     "test": "node --test \"test/**/*.test.ts\"",
     "download:esc50": "node scripts/download-esc50.ts",
     "episodes:esc50": "node scripts/esc50-episodes.ts",
-    "typecheck": "tsc -p tsconfig.json"
+    "typecheck": "tsc -p tsconfig.json",
+    "features:esc50": "node scripts/features-esc50.ts",
+    "score:esc50": "node scripts/score-esc50.ts"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
     "typescript": "^7.1.2"
+  },
+  "dependencies": {
+    "@tensorflow/tfjs-backend-wasm": "^4.22.0"
   }
 }
