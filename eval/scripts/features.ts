@@ -8,12 +8,12 @@ import { parseArgs } from 'node:util';
 import * as tf from '@tensorflow/tfjs';
 import '@tensorflow/tfjs-backend-wasm';
 import { MODEL_DIR, fileHandler } from '../../web/scripts/node-model.ts';
-import { CHROMA_DIM, chromaFeatures } from '../../web/src/chroma.ts';
-import { MFCC_COEFFS, mfccFeatures } from '../../web/src/mfcc.ts';
+import { CHROMA_DIM } from '../../web/src/chroma.ts';
+import { extractFeatures } from '../../web/src/features.ts';
+import { MFCC_COEFFS } from '../../web/src/mfcc.ts';
 import { resample } from '../../web/src/resample.ts';
-import { trimSilence } from '../../web/src/trim.ts';
 import { readWav } from '../../web/src/wav.ts';
-import { YAMNET_EMBEDDING_DIM, YAMNET_SAMPLE_RATE, embed, loadYamnet } from '../../web/src/yamnet.ts';
+import { YAMNET_EMBEDDING_DIM, YAMNET_SAMPLE_RATE, loadYamnet } from '../../web/src/yamnet.ts';
 import { getDataset } from '../src/datasets.ts';
 import { saveFeatures } from '../src/features.ts';
 
@@ -37,11 +37,11 @@ let trimmedSeconds = 0;
 const t0 = performance.now();
 for (const [i, clip] of clips.entries()) {
   const audio = readWav(readFileSync(clip.path));
-  const samples = trimSilence(resample(audio.samples, audio.sampleRate, YAMNET_SAMPLE_RATE));
-  trimmedSeconds += samples.length / YAMNET_SAMPLE_RATE;
-  mfcc.set(mfccFeatures(samples, YAMNET_SAMPLE_RATE), i * 2 * MFCC_COEFFS);
-  chroma.set(chromaFeatures(samples, YAMNET_SAMPLE_RATE), i * CHROMA_DIM);
-  yamnet.set((await embed(model, samples)).embedding, i * YAMNET_EMBEDDING_DIM);
+  const { features, trimmed } = await extractFeatures(model, resample(audio.samples, audio.sampleRate, YAMNET_SAMPLE_RATE));
+  trimmedSeconds += trimmed.length / YAMNET_SAMPLE_RATE;
+  mfcc.set(features.mfcc, i * 2 * MFCC_COEFFS);
+  chroma.set(features.chroma, i * CHROMA_DIM);
+  yamnet.set(features.yamnet, i * YAMNET_EMBEDDING_DIM);
   if ((i + 1) % 200 === 0) console.log(`${i + 1}/${clips.length} clips, ${((performance.now() - t0) / 1000).toFixed(0)} s`);
 }
 

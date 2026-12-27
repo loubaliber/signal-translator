@@ -94,6 +94,7 @@ npm run download:speech -w eval                   # streams 2.4 GB, keeps the 10
 npm run episodes -w eval -- --dataset chords      # sample the rounds, into eval/out/
 npm run features -w eval -- --dataset chords      # MFCC, chroma and YAMNet for every clip
 npm run score -w eval -- --dataset chords         # results table, into eval/results/
+npm run calibrate -w eval                         # app constants, into web/src/calibration.json
 # Same three steps with --dataset esc50 or --dataset speech.
 ```
 
@@ -102,7 +103,8 @@ npm run score -w eval -- --dataset chords         # results table, into eval/res
 | Path | What it is |
 |---|---|
 | `web/` | The browser app (Vite + TypeScript). Vercel serves this folder. |
-| `web/src/yamnet.ts` | YAMNet loading and embedding, shared with `eval/`. |
+| `web/src/features.ts` | Silence trim plus MFCC, chroma and YAMNet features, shared with `eval/`. |
+| `web/src/matcher.ts` | Nearest-example matching with a "none of these" cutoff. |
 | `web/public/models/yamnet/` | Self-hosted YAMNet weights (Apache 2.0). |
 | `eval/` | Few-shot evaluation in Node: episode sampling, scoring, confidence intervals. |
 | `translator.py`, `record.py` | The original Python desktop app. Being replaced by `web/`. |
@@ -124,7 +126,8 @@ npm run score -w eval -- --dataset chords         # results table, into eval/res
 - [x] Generated chord set and chroma features.
 - [ ] Speech Commands results (loader and download script done).
 - [x] "None of these" (open-set) measurement.
-- [ ] Web app: teach, recognize, confidence, preloaded sounds, JSON export.
+- [x] Web app: teach, recognize, confidence, demo chords and sample, JSON export.
+- [ ] Split a recording that holds several sounds.
 - [ ] Live demo on Vercel and demo GIF.
 
 ## Legacy desktop app

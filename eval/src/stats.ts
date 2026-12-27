@@ -33,7 +33,7 @@ export function episodeAccuracy(episode: Episode, features: (id: string) => Vect
 }
 
 /** Similarity of `v` to its nearest support clip (cosine, k = 1). */
-function nearest(v: Vector, support: readonly Vector[]): number {
+export function nearest(v: Vector, support: readonly Vector[]): number {
   let best = -Infinity;
   for (const s of support) best = Math.max(best, cosine(v, s));
   return best;

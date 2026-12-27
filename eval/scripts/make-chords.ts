@@ -12,7 +12,7 @@ import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 import { writeWav } from '../../web/src/wav.ts';
 import { makeRng } from '../src/rng.ts';
-import { NOTE_NAMES, type Quality, TIMBRES, chordLabel, renderChord } from '../src/synth.ts';
+import { NOTE_NAMES, type Quality, TIMBRES, chordLabel, renderChord } from '../../web/src/synth.ts';
 
 const { values } = parseArgs({ options: { seed: { type: 'string', default: '1' } } });
 const SAMPLE_RATE = 16000;

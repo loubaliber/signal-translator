@@ -3,26 +3,75 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Rocky Translator: YAMNet spike</title>
-    <style>
-      body { font: 16px/1.5 system-ui, sans-serif; max-width: 720px; margin: 40px auto; padding: 0 20px; color: #1d232b; }
-      button { font: inherit; padding: 6px 14px; margin-right: 8px; }
-      pre { background: #f5f7fa; border: 1px solid #e5e8ec; border-radius: 6px; padding: 12px; overflow-x: auto; }
-      .muted { color: #5b6573; }
-    </style>
+    <title>Rocky Translator</title>
+    <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body>
-    <h1>YAMNet in the browser</h1>
-    <p class="muted">
-      Spike: load YAMNet with TensorFlow.js from self-hosted weights and embed one clip.
-      Everything runs on this device; no audio is uploaded.
-    </p>
-    <p>
-      <button id="run-sample">Embed sample chord</button>
-      <input id="file" type="file" accept="audio/*" />
-    </p>
-    <p id="status" class="muted">Model not loaded yet.</p>
-    <pre id="output"></pre>
+    <header>
+      <h1>Rocky Translator</h1>
+      <p class="muted">
+        Teach it a few sounds, then let it name new ones. Everything runs on this device;
+        no audio leaves your browser.
+      </p>
+    </header>
+
+    <section>
+      <h2>Match by</h2>
+      <div class="row">
+        <label class="choice"><input type="radio" name="method" value="yamnet" checked /> Sounds <span class="muted">(YAMNet)</span></label>
+        <label class="choice"><input type="radio" name="method" value="chroma" /> Notes and chords <span class="muted">(pitch)</span></label>
+        <label class="choice"><input type="radio" name="method" value="mfcc" /> Classic <span class="muted">(MFCC)</span></label>
+      </div>
+      <div class="row">
+        <label for="threshold">"None of these" below</label>
+        <input id="threshold" type="range" min="0" max="1" step="0.005" />
+        <output id="threshold-value"></output>
+        <button id="threshold-reset" class="link">reset</button>
+      </div>
+      <p id="threshold-note" class="muted small"></p>
+    </section>
+
+    <section>
+      <h2>Teach</h2>
+      <div class="row">
+        <input id="label" type="text" placeholder="Sound name, e.g. doorbell" maxlength="40" />
+        <button id="teach-record">Record example</button>
+        <label class="button">From file <input id="teach-file" type="file" accept="audio/*" multiple hidden /></label>
+      </div>
+      <ul id="labels"></ul>
+      <p id="labels-empty" class="muted">Nothing taught yet. Record a few examples, or load the demo chords below.</p>
+    </section>
+
+    <section>
+      <h2>Recognize</h2>
+      <div class="row">
+        <button id="recognize-record" class="primary">Listen</button>
+        <label class="button">From file <input id="recognize-file" type="file" accept="audio/*" hidden /></label>
+        <button id="recognize-sample">Try a sample chord</button>
+      </div>
+      <div id="result" hidden>
+        <p id="result-label" class="result-label"></p>
+        <p id="result-detail" class="muted"></p>
+        <ol id="ranking"></ol>
+      </div>
+    </section>
+
+    <section>
+      <h2>Your data</h2>
+      <div class="row">
+        <button id="demo">Load demo chords</button>
+        <button id="export">Export JSON</button>
+        <label class="button">Import JSON <input id="import" type="file" accept="application/json,.json" hidden /></label>
+        <button id="clear" class="danger">Delete all</button>
+      </div>
+      <p class="muted small">Examples are kept in this browser's storage. Export to keep a copy or move them.</p>
+    </section>
+
+    <p id="status" class="status muted" role="status"></p>
+    <footer class="muted small">
+      A fan nod to <em>Project Hail Mary</em>; not affiliated with the book, the film or their makers.
+      <a href="https://github.com/loubaliber/signal-translator">Source and evaluation</a>.
+    </footer>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

@@ -10,7 +10,8 @@
     "make:chords": "node scripts/make-chords.ts",
     "episodes": "node scripts/episodes.ts",
     "features": "node scripts/features.ts",
-    "score": "node scripts/score.ts"
+    "score": "node scripts/score.ts",
+    "calibrate": "node scripts/calibrate.ts"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
