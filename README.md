@@ -26,7 +26,7 @@ audio features compare with a pretrained sound model, and where does each win?
 | Task (5 sounds per round) | Examples per sound | Hand-built features (MFCC) | Pitch features (chroma) | Pretrained model (YAMNet) |
 |---|---|---|---|---|
 | Chords (generated, new instrument at test time) | 1 / 3 / 5 | 23.3 / 27.3 / 28.4% | **97.5 / 99.4 / 99.8%** | 21.7 / 23.5 / 22.2% |
-| Everyday sounds (ESC-50) | 1 / 3 / 5 | TBD | TBD | TBD |
+| Everyday sounds (ESC-50) | 1 / 3 / 5 | 50.4 / 59.1 / 63.1% | 25.9 / 28.7 / 30.3% | **88.1 / 92.7 / 93.0%** |
 | Spoken words (Speech Commands, 10 words) | 1 / 3 / 5 | TBD | TBD | TBD |
 
 How to read it:
@@ -55,7 +55,7 @@ one number tells taught sounds from untaught ones (AUROC: 0.50 is a coin flip,
 | Task | Examples per sound | MFCC | Chroma | YAMNet |
 |---|---|---|---|---|
 | Chords | 1 / 3 / 5 | 0.52 / 0.53 / 0.52 | **0.97 / 0.99 / 0.99** | 0.50 / 0.51 / 0.50 |
-| Everyday sounds (ESC-50) | 1 / 3 / 5 | TBD | TBD | TBD |
+| Everyday sounds (ESC-50) | 1 / 3 / 5 | 0.61 / 0.62 / 0.64 | 0.50 / 0.51 / 0.52 | **0.89 / 0.92 / 0.93** |
 | Spoken words (Speech Commands) | 1 / 3 / 5 | TBD | TBD | TBD |
 
 
@@ -120,7 +120,7 @@ npm run score -w eval -- --dataset chords         # results table, into eval/res
 
 - [x] YAMNet runs in the browser and matches Node exactly (cosine 1.00000).
 - [x] Episode sampler with no shared recordings or speakers between examples and tests.
-- [ ] ESC-50 results: MFCC vs YAMNet.
+- [x] ESC-50 results: MFCC vs chroma vs YAMNet.
 - [x] Generated chord set and chroma features.
 - [ ] Speech Commands results (loader and download script done).
 - [x] "None of these" (open-set) measurement.
