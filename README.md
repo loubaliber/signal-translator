@@ -15,10 +15,9 @@ so you don't need to allow the microphone to try it.
 
 ## Results
 
-<!-- TODO: fill in from eval/ once the runs exist. -->
-
-> Given 3 examples each of 5 new sounds, it picks the right one **X%** of the
-> time, against 20% by chance.
+> Given 3 examples each of 5 sounds, the right matcher picks the right one
+> **93%** of the time for everyday sounds and **99%** for chords, against 20%
+> by chance. For spoken words, the best here manages only 39%.
 
 The question this project answers: on short sounds, how well do hand-built
 audio features compare with a pretrained sound model, and where does each win?
@@ -27,7 +26,7 @@ audio features compare with a pretrained sound model, and where does each win?
 |---|---|---|---|---|
 | Chords (generated, new instrument at test time) | 1 / 3 / 5 | 23.3 / 27.3 / 28.4% | **97.5 / 99.4 / 99.8%** | 21.7 / 23.5 / 22.2% |
 | Everyday sounds (ESC-50) | 1 / 3 / 5 | 50.4 / 59.1 / 63.1% | 25.9 / 28.7 / 30.3% | **88.1 / 92.7 / 93.0%** |
-| Spoken words (Speech Commands, 10 words) | 1 / 3 / 5 | TBD | TBD | TBD |
+| Spoken words (Speech Commands, 10 words, new speaker at test time) | 1 / 3 / 5 | **36.1 / 39.0 / 41.3%** | 21.9 / 22.1 / 22.1% | 23.8 / 25.2 / 25.2% |
 
 How to read it:
 
@@ -43,6 +42,10 @@ How to read it:
 - The chord clips are synthesized from pure harmonics, which suits chroma.
   Real instruments, with inharmonic overtones and reverb, will be harder.
   Full tables with confidence intervals are in `eval/results/`.
+- No method here handles words well. YAMNet hears that a clip is speech, not
+  which word; averaged over the clip, "yes" and "no" look alike to it. MFCC
+  does better but still confuses speakers with words. Recognizing words from
+  a few examples needs a speech model, which is out of scope here.
 
 ### Can it say "none of these"?
 
@@ -56,7 +59,7 @@ one number tells taught sounds from untaught ones (AUROC: 0.50 is a coin flip,
 |---|---|---|---|---|
 | Chords | 1 / 3 / 5 | 0.52 / 0.53 / 0.52 | **0.97 / 0.99 / 0.99** | 0.50 / 0.51 / 0.50 |
 | Everyday sounds (ESC-50) | 1 / 3 / 5 | 0.61 / 0.62 / 0.64 | 0.50 / 0.51 / 0.52 | **0.89 / 0.92 / 0.93** |
-| Spoken words (Speech Commands) | 1 / 3 / 5 | TBD | TBD | TBD |
+| Spoken words (Speech Commands) | 1 / 3 / 5 | **0.55 / 0.54 / 0.55** | 0.51 / 0.50 / 0.50 | 0.51 / 0.51 / 0.50 |
 
 
 ## How it works
@@ -124,7 +127,7 @@ npm run calibrate -w eval                         # app constants, into web/src/
 - [x] Episode sampler with no shared recordings or speakers between examples and tests.
 - [x] ESC-50 results: MFCC vs chroma vs YAMNet.
 - [x] Generated chord set and chroma features.
-- [ ] Speech Commands results (loader and download script done).
+- [x] Speech Commands results.
 - [x] "None of these" (open-set) measurement.
 - [x] Web app: teach, recognize, confidence, demo chords and sample, JSON export.
 - [ ] Split a recording that holds several sounds.

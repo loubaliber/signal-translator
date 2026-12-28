@@ -1,0 +1,146 @@
+[
+  {
+    "metric": "accuracy",
+    "method": "MFCC (26-d, z-scored)",
+    "shots": 1,
+    "episodes": 600,
+    "mean": 0.36100000000000015,
+    "ci95": 0.009153013935685048
+  },
+  {
+    "metric": "accuracy",
+    "method": "Chroma (12-d)",
+    "shots": 1,
+    "episodes": 600,
+    "mean": 0.21886666666666643,
+    "ci95": 0.006026359471342007
+  },
+  {
+    "metric": "accuracy",
+    "method": "YAMNet (1024-d)",
+    "shots": 1,
+    "episodes": 600,
+    "mean": 0.23773333333333274,
+    "ci95": 0.006219856517815116
+  },
+  {
+    "metric": "open-set AUROC",
+    "method": "MFCC (26-d, z-scored)",
+    "shots": 1,
+    "episodes": 600,
+    "mean": 0.5489413333333332,
+    "ci95": 0.007450056570058553
+  },
+  {
+    "metric": "open-set AUROC",
+    "method": "Chroma (12-d)",
+    "shots": 1,
+    "episodes": 600,
+    "mean": 0.5073679999999998,
+    "ci95": 0.007093374568095007
+  },
+  {
+    "metric": "open-set AUROC",
+    "method": "YAMNet (1024-d)",
+    "shots": 1,
+    "episodes": 600,
+    "mean": 0.5057493333333326,
+    "ci95": 0.0074063090618861505
+  },
+  {
+    "metric": "accuracy",
+    "method": "MFCC (26-d, z-scored)",
+    "shots": 3,
+    "episodes": 600,
+    "mean": 0.39000000000000107,
+    "ci95": 0.008912437758560893
+  },
+  {
+    "metric": "accuracy",
+    "method": "Chroma (12-d)",
+    "shots": 3,
+    "episodes": 600,
+    "mean": 0.22053333333333286,
+    "ci95": 0.006382461161744136
+  },
+  {
+    "metric": "accuracy",
+    "method": "YAMNet (1024-d)",
+    "shots": 3,
+    "episodes": 600,
+    "mean": 0.2523999999999998,
+    "ci95": 0.007175213051385762
+  },
+  {
+    "metric": "open-set AUROC",
+    "method": "MFCC (26-d, z-scored)",
+    "shots": 3,
+    "episodes": 600,
+    "mean": 0.5424986666666667,
+    "ci95": 0.007417989592586494
+  },
+  {
+    "metric": "open-set AUROC",
+    "method": "Chroma (12-d)",
+    "shots": 3,
+    "episodes": 600,
+    "mean": 0.5034399999999998,
+    "ci95": 0.0066503223595007375
+  },
+  {
+    "metric": "open-set AUROC",
+    "method": "YAMNet (1024-d)",
+    "shots": 3,
+    "episodes": 600,
+    "mean": 0.5059466666666668,
+    "ci95": 0.007410037973749745
+  },
+  {
+    "metric": "accuracy",
+    "method": "MFCC (26-d, z-scored)",
+    "shots": 5,
+    "episodes": 600,
+    "mean": 0.413066666666667,
+    "ci95": 0.00850139905533072
+  },
+  {
+    "metric": "accuracy",
+    "method": "Chroma (12-d)",
+    "shots": 5,
+    "episodes": 600,
+    "mean": 0.22086666666666616,
+    "ci95": 0.006787394893107682
+  },
+  {
+    "metric": "accuracy",
+    "method": "YAMNet (1024-d)",
+    "shots": 5,
+    "episodes": 600,
+    "mean": 0.25193333333333323,
+    "ci95": 0.0071408776950983655
+  },
+  {
+    "metric": "open-set AUROC",
+    "method": "MFCC (26-d, z-scored)",
+    "shots": 5,
+    "episodes": 600,
+    "mean": 0.5518879999999998,
+    "ci95": 0.007515250281110326
+  },
+  {
+    "metric": "open-set AUROC",
+    "method": "Chroma (12-d)",
+    "shots": 5,
+    "episodes": 600,
+    "mean": 0.5021786666666667,
+    "ci95": 0.0070440940159592945
+  },
+  {
+    "metric": "open-set AUROC",
+    "method": "YAMNet (1024-d)",
+    "shots": 5,
+    "episodes": 600,
+    "mean": 0.5040640000000001,
+    "ci95": 0.007076153732860355
+  }
+]
