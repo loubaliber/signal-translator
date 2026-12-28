@@ -42,10 +42,10 @@ How to read it:
 - The chord clips are synthesized from pure harmonics, which suits chroma.
   Real instruments, with inharmonic overtones and reverb, will be harder.
   Full tables with confidence intervals are in `eval/results/`.
-- No method here handles words well. YAMNet hears that a clip is speech, not
-  which word; averaged over the clip, "yes" and "no" look alike to it. MFCC
-  does better but still confuses speakers with words. Recognizing words from
-  a few examples needs a speech model, which is out of scope here.
+- No method here handles words well. YAMNet was trained to tell kinds of
+  sound apart (speech, music, a dog), not one word from another. MFCC does
+  better but still falls far short. Recognizing words from a few examples
+  needs a speech model, which is out of scope here.
 
 ### Can it say "none of these"?
 
